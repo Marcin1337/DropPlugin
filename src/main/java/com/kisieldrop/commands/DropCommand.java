@@ -21,11 +21,7 @@ public class DropCommand implements CommandExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command cmd, @NotNull String s, String[] args) {
         Player player = (Player)sender;
 
-        try {
-            dropInventory.showInventory(player);
-        } catch (SQLException exception) {
-            exception.fillInStackTrace();
-        }
+        dropInventory.showInventory(player);
 
         return true;
     }

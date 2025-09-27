@@ -1,7 +1,8 @@
 mysql:
   host: 'localhost'
   port: 3306
-  table: 'haymc'
+  database: 'haymc'
+  table: 'kisiel_drop'
   username: 'root'
   password: ''
 

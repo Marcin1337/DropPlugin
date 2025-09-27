@@ -14,14 +14,24 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import java.sql.SQLException;
 
+import com.kisieldrop.mysql.Database;
+import com.kisieldrop.objects.User;
+import com.kisieldrop.utils.HexUtil;
+import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
+import java.sql.SQLException;
+
 public class TurboDropCommand implements CommandExecutor {
 
     private final UserManager userManager;
-    private final Database database;
 
-    public TurboDropCommand(UserManager userManager, Database database) {
+    public TurboDropCommand(UserManager userManager) {
         this.userManager = userManager;
-        this.database = database;
     }
 
     @Override
@@ -67,14 +77,16 @@ public class TurboDropCommand implements CommandExecutor {
             return true;
         }
 
-        try {
-            User user = userManager.getUser(target);
-            user.setTurboDrop(System.currentTimeMillis() + time);
-            database.updateUser(user);
-            player.sendMessage(HexUtil.color("&cTurboDrop został nadany dla gracza &6" + target.getName() + "&c."));
-        } catch (SQLException exception) {
-            exception.fillInStackTrace();
+        User user = userManager.getUser(target);
+        if (user == null) {
+            player.sendMessage(HexUtil.color("&cWystąpił błąd podczas pobierania danych gracza. Spróbuj ponownie."));
+            return true;
         }
+        user.setTurboDrop(System.currentTimeMillis() + time);
+        player.sendMessage(HexUtil.color("&aTurboDrop został nadany dla gracza &6" + target.getName() + "&a."));
+
+        // The user object is updated in the cache. It will be saved to the database asynchronously on player quit.
+        // No direct database call is needed here.
 
         return true;
     }

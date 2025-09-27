@@ -48,4 +48,8 @@ public class User
         if(!this.disableDrops.contains(material)) this.disableDrops.add((material));
     }
 
+    public void setDisableDrops(List<String> disableDrops) {
+        this.disableDrops.clear();
+        this.disableDrops.addAll(disableDrops);
+    }
 }

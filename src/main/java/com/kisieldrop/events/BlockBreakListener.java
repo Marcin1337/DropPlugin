@@ -18,7 +18,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -36,9 +35,15 @@ public class BlockBreakListener implements Listener
     }
 
     @EventHandler
-    public void onBreak(BlockBreakEvent event) throws SQLException {
+    public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         User user = userManager.getUser(player);
+        if (user == null) {
+            // If user is null, it means there was a database issue or the user is being loaded.
+            // It's safer to cancel the event to prevent inconsistencies.
+            event.setCancelled(true);
+            return;
+        }
         Block block = event.getBlock();
         List<Drop> items = dropManager.getDrop();
         ItemStack itemInHand = player.getInventory().getItemInHand();

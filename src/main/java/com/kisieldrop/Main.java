@@ -20,7 +20,7 @@ public class Main extends JavaPlugin {
         this.dropManager = new DropManager();
         this.database = new Database();
         this.userManager = new UserManager(database);
-        this.dropInventory = new DropInventory(dropManager, userManager, database);
+        this.dropInventory = new DropInventory(dropManager, userManager);
 
     }
 
@@ -32,20 +32,14 @@ public class Main extends JavaPlugin {
         saveDefaultConfig();
         dropManager.importDrop();
 
-
-        try {
-            this.database.initializeDatabase();
-        } catch (SQLException exception) {
-            exception.fillInStackTrace();
-            System.out.println("[KisielDrop] Could not initialize database.");
-        }
-
+        this.database.initializeDatabase();
 
         this.getServer().getPluginManager().registerEvents(new BlockBreakListener(dropManager, userManager), this);
+        this.getServer().getPluginManager().registerEvents(new PlayerConnectionListener(userManager), this);
         this.getCommand("drop").setExecutor(new DropCommand(dropInventory));
-        this.getCommand("turbodrop").setExecutor(new TurboDropCommand(userManager, database));
+        this.getCommand("turbodrop").setExecutor(new TurboDropCommand(userManager));
     }
     public void onDisable() {
-
+        this.database.close();
     }
 }
